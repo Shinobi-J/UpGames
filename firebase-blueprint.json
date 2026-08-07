@@ -1,0 +1,112 @@
+{
+  "collections": {
+    "users": {
+      "description": "Stores user profiles and developer application data.",
+      "securityRules": {
+        "read": "request.auth != null",
+        "create": "request.auth != null && request.auth.uid == documentId",
+        "update": "request.auth != null && (request.auth.uid == documentId || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin')",
+        "delete": "request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'"
+      },
+      "fields": {
+        "email": { "type": "string" },
+        "username": { "type": "string" },
+        "role": { "type": "string", "description": "'user', 'developer', 'admin', 'pending_developer'" },
+        "developerDetails": {
+          "type": "map",
+          "description": "Optional, only for developers or pending developers.",
+          "fields": {
+            "fullName": { "type": "string" },
+            "studioName": { "type": "string", "optional": true },
+            "country": { "type": "string" },
+            "websiteUrl": { "type": "string", "optional": true },
+            "socialLink": { "type": "string", "optional": true },
+            "proofUrl": { "type": "string" },
+            "bio": { "type": "string" }
+          }
+        },
+        "createdAt": { "type": "timestamp" },
+        "updatedAt": { "type": "timestamp" }
+      }
+    },
+    "games": {
+      "description": "Stores games uploaded by developers.",
+      "securityRules": {
+        "read": "true",
+        "create": "request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'developer'",
+        "update": "request.auth != null && (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' || (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'developer' && resource.data.developerId == request.auth.uid))",
+        "delete": "request.auth != null && (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' || (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'developer' && resource.data.developerId == request.auth.uid))"
+      },
+      "fields": {
+        "developerId": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string", "description": "'3d', '2d'" },
+        "type": { "type": "string", "description": "e.g., 'action', 'horror', 'shooting'" },
+        "releaseYear": { "type": "number" },
+        "introduction": { "type": "string" },
+        "posterUrl": { "type": "string" },
+        "photoUrls": { "type": "array", "items": { "type": "string" } },
+        "videoUrls": { "type": "array", "items": { "type": "string" } },
+        "characterUrls": { "type": "array", "items": { "type": "string" } },
+        "buildingUrls": { "type": "array", "items": { "type": "string" } },
+        "mapUrls": { "type": "array", "items": { "type": "string" } },
+        "model3dUrls": { "type": "array", "items": { "type": "string" } },
+        "sysReqMin": {
+          "type": "map",
+          "fields": {
+            "cpu": { "type": "string" },
+            "ram": { "type": "string" },
+            "videoCard": { "type": "string" },
+            "directX": { "type": "string" },
+            "os": { "type": "string" },
+            "diskSpace": { "type": "string" }
+          }
+        },
+        "sysReqRec": {
+          "type": "map",
+          "fields": {
+            "cpu": { "type": "string" },
+            "ram": { "type": "string" },
+            "videoCard": { "type": "string" },
+            "directX": { "type": "string" },
+            "os": { "type": "string" },
+            "diskSpace": { "type": "string" }
+          }
+        },
+        "createdAt": { "type": "timestamp" },
+        "updatedAt": { "type": "timestamp" }
+      }
+    },
+    "reviews": {
+      "description": "Reviews and ratings for games by users.",
+      "securityRules": {
+        "read": "true",
+        "create": "request.auth != null",
+        "update": "request.auth != null && (resource.data.userId == request.auth.uid || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin')",
+        "delete": "request.auth != null && (resource.data.userId == request.auth.uid || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin')"
+      },
+      "fields": {
+        "gameId": { "type": "string" },
+        "userId": { "type": "string" },
+        "rating": { "type": "number" },
+        "comment": { "type": "string" },
+        "createdAt": { "type": "timestamp" }
+      }
+    },
+    "news": {
+      "description": "Game news articles.",
+      "securityRules": {
+        "read": "true",
+        "create": "request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'",
+        "update": "request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'",
+        "delete": "request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'"
+      },
+      "fields": {
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "imageUrl": { "type": "string", "optional": true },
+        "createdAt": { "type": "timestamp" }
+      }
+    }
+  }
+}
